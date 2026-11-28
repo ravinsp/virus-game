@@ -14,28 +14,40 @@ try{const t=localStorage.getItem('viralDuelTheme');if(t==='light'||t==='dark')do
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10201F;--ink:#E4EFEB;--muted:#93ABA6;--panel:#1A2E2C;--line:#2E4744;--teal:#1FA3A0;--online:#2A8FB8;--treat:#9DB7B3}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#10201F;--ink:#E4EFEB;--muted:#93ABA6;--panel:#1A2E2C;--line:#2E4744;--teal:#1FA3A0;--online:#2A8FB8;--treat:#9DB7B3}
+/* Card colors. In dark mode the card art is toned down in JS (see dim()). These few surfaces
+   are swapped outright instead: virus cards go black, medicine cards gray, and the round organ plates dark. --chip = organ tag discs. */
+:root{--agar-1:#FFF8E8;--agar-2:#F6CF9E;--speck:#B9763A;--med-1:#FFFFFF;--med-2:#DDE9E5;--plate-1:#FFFFFF;--plate-2:#ECE4D2;--chip:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--agar-1:#1A1A1A;--agar-2:#050505;--speck:#A0A0A0;--med-1:#4A4E4F;--med-2:#33373A;--plate-1:#34403F;--plate-2:#1E2827;--chip:#C2C6C5}}
+:root[data-theme="dark"]{--agar-1:#1A1A1A;--agar-2:#050505;--speck:#A0A0A0;--med-1:#4A4E4F;--med-2:#33373A;--plate-1:#34403F;--plate-2:#1E2827;--chip:#C2C6C5}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-#app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:8px 10px;box-sizing:border-box}
-.zone{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 8px 10px;display:flex;flex-direction:column;flex:1 1 0;min-height:0}
-.zone h2{margin:0 0 6px;font-size:15px;font-weight:700;display:flex;justify-content:space-between}
-.zone h2 span{color:var(--muted);font-weight:500}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:8px 10px;box-sizing:border-box}
+.zone{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;display:flex;flex-direction:column;flex:1000 1 0;min-height:50px;max-height:calc(min(130px,(min(100vw,520px) - 52px)/4)*1.4 + 18px)}
+/* Board height: min 50px (very short screens scroll instead); max = tallest a placed card can get
+   (same size rule as .slot: 130px cap, 4 across), plus padding. The huge flex-grow means the boards
+   take free space first; once they hit max, the middle bar (.mid) gets the rest. */
+/* Player name floats over the board corner so the cards can use the whole panel.
+   z-index 21: above placed, flying and dragged cards (20), below tips (25) and overlays (30). */
+.zone h2{position:absolute;top:5px;left:6px;right:6px;z-index:21;margin:0;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.zone h2>*{padding:1px 4px;text-shadow:0 0 3px var(--panel),0 0 2px var(--panel)} /* soft halo in the panel color: readable over cards */
+.zone h2 .backs{margin:0;padding:3px 4px;filter:drop-shadow(0 0 2px var(--panel))}
+.zone h2 .backs:empty{display:none}
 .backs{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
-.backs i{width:11px;height:16px;border-radius:2px;background:var(--teal);display:block}
+.backs i{width:8px;height:11px;border-radius:1.5px;background:var(--teal);display:block}
 .fly{position:fixed;z-index:20;pointer-events:none;transform-origin:center;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
 .fly .art,.flymini svg{width:100%;height:100%;display:block}
-.flymini{background:#fff;border-radius:50%}
+.flymini{background:var(--chip);border-radius:50%}
 .fly .tags{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:2px}
-.fly .tags span{width:22px;height:22px;background:#fff;border-radius:50%;display:flex}
+.fly .tags span{width:22px;height:22px;background:var(--chip);border-radius:50%;display:flex}
 .fly .tags svg{width:100%;height:100%}
 .flybody{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;filter:none}
-.body{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;flex:1;min-height:40px;container-type:size}
+.body{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;flex:1;min-height:0;container-type:size}
 .empty{color:var(--muted);font-size:14px;align-self:center}
-.slot{width:min(92px,calc((100cqw - 18px)/4),calc((100cqh - 4px)/1.4));position:relative;border-radius:8px;cursor:pointer}
+.slot{width:min(130px,calc((100cqw - 18px)/4),calc((100cqh - 4px)/1.4));position:relative;border-radius:8px;cursor:pointer}
 .five .slot{width:min(calc((100cqw - 24px)/5),calc((100cqh - 4px)/1.4))}
 .slot .art{width:100%;height:auto;display:block}
 .slot .tags{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:2px}
-.slot .tags span{width:min(22px,28%);height:auto;aspect-ratio:1;background:#fff;border-radius:50%;display:flex;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.slot .tags span{width:min(22px,28%);height:auto;aspect-ratio:1;background:var(--chip);border-radius:50%;display:flex;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 .slot .tags svg{width:100%;height:100%}
 .slot.infected .art{filter:saturate(.4) brightness(.8)}
 .slot.vaccinated{box-shadow:0 0 0 3px var(--teal)}
@@ -44,31 +56,35 @@ body{background:var(--bg);color:var(--ink);font-family:'Baloo 2',ui-rounded,syst
 .picked{outline:3px solid var(--teal);outline-offset:2px}
 @keyframes pulse{to{outline-color:transparent}}
 @media (prefers-reduced-motion:reduce){.target{animation:none}}
-.mid{display:flex;align-items:center;gap:6px;padding:0 2px;height:64px;flex:none}
+.mid{display:flex;align-items:center;gap:6px;padding:0 2px;min-height:64px;flex:1 1 64px}
 .pile{font-size:13px;color:var(--muted);line-height:1.1;text-align:center;min-width:48px}
 .pile b{display:block;font-size:20px;color:var(--ink)}
 .hint{flex:1;text-align:center;font-size:14px;line-height:1.25;max-height:3.75em;overflow:hidden}
 .qbtn{flex:0 0 28px;height:28px;padding:0;border-width:1.5px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.hand{display:flex;gap:8px;justify-content:center;align-items:flex-start;margin-top:10px;flex:none;height:calc(min(108px,(min(100vw,520px) - 36px)/3)*1.4)}
-.hcard{flex:1;max-width:108px;border-radius:10px;transition:transform .15s,filter .15s,opacity .15s;cursor:pointer}
+/* Hand card width (--hw): fits 3 across, and on short screens shrinks with the height
+   so both boards keep room. 220px = header, middle bar, buttons and padding (tuned). */
+.hand{--hw:max(44px,min(108px,(min(100vw,520px) - 36px)/3,(100vh - 220px)*.28));display:flex;gap:8px;justify-content:center;align-items:flex-start;margin-top:10px;flex:none;height:calc(var(--hw)*1.4)}
+@supports (height:100dvh){.hand{--hw:max(44px,min(108px,(min(100vw,520px) - 36px)/3,(100dvh - 220px)*.28))}} /* dvh: height without the browser bars */
+.hcard{flex:1;max-width:var(--hw,108px);border-radius:10px;transition:transform .15s,filter .15s,opacity .15s;cursor:pointer}
 .hcard .art{width:100%;height:auto;display:block}
 .hcard.sel{transform:translateY(-12px);filter:drop-shadow(0 6px 0 var(--glow))}
 .hcard,.slot{-webkit-touch-callout:none;touch-action:manipulation}
 .hcard{touch-action:none}
 .hcard.lifted{opacity:.25;transform:none;filter:none}
-.drag-ghost{position:fixed;z-index:20;pointer-events:none;transform:translate(-50%,-55%) rotate(-5deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+.drag-ghost{position:fixed;z-index:20;pointer-events:none;opacity:.88;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
 .drag-ghost .art{width:100%;display:block}
 .dropzone{outline:2px dashed var(--glow);outline-offset:-5px}
 .dropzone.hover{background:color-mix(in srgb,var(--glow) 18%,var(--panel))}
 .slot.hover{transform:scale(1.1);animation:none;outline-color:var(--glow)}
 .bin{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px 4px}
 .bin.hover{background:color-mix(in srgb,var(--red) 20%,transparent);color:var(--red)}
-.tip{position:fixed;z-index:10;max-width:250px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.3;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.3);display:none}
+.tip{position:fixed;z-index:25;max-width:250px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.3;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.3);display:none}
 .log2{display:block;font-weight:700}
 .tip b{display:block;font-size:17px;margin-bottom:2px}
 .tip i{display:block;font-style:normal;margin-top:6px;opacity:.8}
 .hcard.dsel{opacity:.45;transform:scale(.94)}
-.actions{display:flex;gap:8px;margin-top:10px;flex:none}
+.actions{display:flex;gap:8px;margin-top:8px;flex:none}
+.actions button{padding:6px 14px;font-size:15px} /* slim bar: leaves more height for the hand */
 button{font:inherit;font-weight:700;font-size:16px;border:2px solid transparent;border-radius:12px;padding:11px 14px;background:var(--teal);color:#fff;flex:1;cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 button:disabled{opacity:.4}
@@ -92,12 +108,16 @@ button:focus-visible,.hcard:focus-visible,.slot:focus-visible{outline:3px solid 
 .theme[aria-checked="true"] .track::after{transform:translateX(16px)}
 @media (prefers-reduced-motion:reduce){.theme .track,.theme .track::after{transition:none}}
 .germs{display:flex;justify-content:center;gap:min(10px,2.5vw);margin-bottom:16px;max-width:100%}
+.germs.menu>*{flex-basis:48px} /* main menu: slightly smaller cards */
+/* Main menu: small Stats and Help buttons side by side */
+.overlay .pair{display:flex;width:min(200px,100% - 10px);gap:8px;margin:8px 5px 5px}
+.overlay .pair button{flex:1;min-width:0;margin:0;padding:7px 10px;font-size:14px;border-radius:10px}
 /* One row of cards that shrink on narrow screens instead of wrapping */
 .germs>*{flex:0 1 58px;min-width:0}
 .germs .art{width:100%;height:auto;display:block}
 .germs .won{position:relative;border-radius:8px}
 .germs .won .tags{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:2px}
-.germs .won .tags span{width:16px;height:16px;background:#fff;border-radius:50%;display:flex;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.germs .won .tags span{width:16px;height:16px;background:var(--chip);border-radius:50%;display:flex;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 .germs .won .tags svg{width:100%;height:100%}
 .overlay.top{justify-content:flex-start}
 .overlay.howto{padding-left:12px;padding-right:12px}/* Center with auto margins so tall content scrolls from the top instead of being cut off */
@@ -150,28 +170,61 @@ const INK='#1E2A32',TBG='#4B3F7A';
 // Per color: card light, card dark, organ light, organ dark, outline
 const PAL={red:['#F7676A','#A8172A','#FF9294','#C8202F','#6E0C15'],blue:['#5B9BF5','#1A47A8','#A6CAFF','#2F63D6','#13357E'],
   green:['#52C987','#136B3A','#93E6B4','#23934F','#0F5229'],yellow:['#FFCD4A','#C27E00','#FFF4C9','#EDBE3A','#8A5D00'],wild:['#8B63EA','#2E1F70','#fff','#ddd','#555']};
-// Shared gradients and patterns, referenced by every card
-(()=>{
+// ---- Dark mode for card art ----
+// dim(): tones one color down for dark mode, keeping the hue.
+//  Graphics: bright, vivid colors drop the most (white -> light gray); dark colors barely change.
+//  Card faces (face = how much lightness to keep, e.g. .62): the big colored backgrounds, taken much deeper so they don't glow.
+const dimmed=new Map();
+function dim(hex,face=0){
+  const key=hex.toLowerCase()+(face||'');
+  if(dimmed.has(key))return dimmed.get(key);
+  let h=key.slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');
+  const [r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);
+  // RGB -> HSL
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
+  const s=d?d/(1-Math.abs(2*l-1)):0;
+  const hu=!d?0:mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;
+  // The toning: less saturation, and lightness pulled down more the lighter it is
+  const S2=face?s*.75:s*.8,L2=face?l*face:l*(1-.24*l);
+  // HSL -> RGB
+  const c=(1-Math.abs(2*L2-1))*S2,x=c*(1-Math.abs(hu%2-1)),m=L2-c/2;
+  const [R,G,B]=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(hu)%6];
+  const out='#'+[R,G,B].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
+  dimmed.set(key,out);return out;
+}
+// tone(): in dark mode, dims every #hex color in a piece of SVG markup. (#ids like url(#rb) aren't touched.)
+const tone=(svg,face=0)=>isDark()?svg.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![\w-])/gi,h=>dim(h,face)):svg;
+// Shared gradients and patterns, referenced by every card.
+// Built once; drawDefs() writes them into the page (toned for the current theme).
+const DEFS=(()=>{
   let d='<linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E03A3E"/><stop offset=".35" stop-color="#E5A100"/><stop offset=".65" stop-color="#2E9E5B"/><stop offset="1" stop-color="#2F6FDB"/></linearGradient>';
+  let f='',fl=''; // card faces, toned deep in dark mode; fl = stomach and wild, kept a little lighter
   for(const [c,[a,b,oa,ob]] of Object.entries(PAL)){
-    d+=c==='wild'
+    const g=c==='wild'
       ?'<linearGradient id="bg-wild" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8454A"/><stop offset=".35" stop-color="#EBA514"/><stop offset=".65" stop-color="#2FA160"/><stop offset="1" stop-color="#2B62CF"/></linearGradient>'
       :`<linearGradient id="bg-${c}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+    if(c==='green'||c==='wild')fl+=g;else f+=g;
     d+=`<linearGradient id="og-${c}" x1=".1" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${oa}"/><stop offset="1" stop-color="${ob}"/></linearGradient>`;
     d+=`<radialGradient id="vg-${c}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${oa}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
     d+=`<radialGradient id="glow-${c}"><stop offset="0" stop-color="${a}" stop-opacity=".55"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>`;
   }
-  d+='<radialGradient id="plate" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE4D2"/></radialGradient>';
+  d+='<radialGradient id="plate" cx=".42" cy=".38" r=".7"><stop offset="0" style="stop-color:var(--plate-1)"/><stop offset="1" style="stop-color:var(--plate-2)"/></radialGradient>';
+  // var(--…) colors come from the CSS: swapped for dark ones in dark mode, not toned
   // Virus cards: warm petri-dish agar, light center fading to apricot edges
-  d+='<radialGradient id="vbg" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#FFF8E8"/><stop offset="1" stop-color="#F6CF9E"/></radialGradient>';
-  d+='<pattern id="vdots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#B9763A" fill-opacity=".18"/><circle cx="5.5" cy="5" r=".45" fill="#B9763A" fill-opacity=".14"/></pattern>';
-  d+='<linearGradient id="mbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE9E5"/></linearGradient>';
-  d+='<linearGradient id="tbg" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#7461C2"/><stop offset="1" stop-color="#2E2258"/></linearGradient>';
+  d+='<radialGradient id="vbg" cx=".5" cy=".55" r=".75"><stop offset="0" style="stop-color:var(--agar-1)"/><stop offset="1" style="stop-color:var(--agar-2)"/></radialGradient>';
+  d+='<pattern id="vdots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" style="fill:var(--speck)" fill-opacity=".18"/><circle cx="5.5" cy="5" r=".45" style="fill:var(--speck)" fill-opacity=".14"/></pattern>';
+  d+='<linearGradient id="mbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--med-1)"/><stop offset="1" style="stop-color:var(--med-2)"/></linearGradient>';
+  f+='<linearGradient id="tbg" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#7461C2"/><stop offset="1" stop-color="#2E2258"/></linearGradient>';
   d+='<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#D8E4E8"/></linearGradient>';
+  // Extra dimming for over-bright art in dark mode (see soft()): a bit less color, then 86% brightness
+  d+='<filter id="soft" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".85"/><feComponentTransfer><feFuncR type="linear" slope=".86"/><feFuncG type="linear" slope=".86"/><feFuncB type="linear" slope=".86"/></feComponentTransfer></filter>';
+  d+='<clipPath id="plate-in"><circle cx="30" cy="43" r="23"/></clipPath>'; // inside of the organ plate (see plated())
   d+='<pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".8" fill="#fff" fill-opacity=".16"/></pattern>';
   const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  s.setAttribute('width','0');s.setAttribute('height','0');s.style.position='absolute';s.innerHTML=`<defs>${d}</defs>`;document.body.prepend(s);
+  s.setAttribute('width','0');s.setAttribute('height','0');s.style.position='absolute';document.body.prepend(s);
+  return {el:s,src:d,face:f,faceLite:fl};
 })();
+const drawDefs=()=>{DEFS.el.innerHTML=`<defs>${tone(DEFS.face,.62)}${tone(DEFS.faceLite,.7)}${tone(DEFS.src)}</defs>`};
 const shine=(x,y,rx,ry,a=20)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".5" transform="rotate(${a} ${x} ${y})"/>`;
 // Organs drawn around (30,44), about 34px across
 const ORGAN_ART={
@@ -179,8 +232,8 @@ const ORGAN_ART={
   red:()=>`<path d="M27 33v-8" stroke="#C8202F" stroke-width="4.5" stroke-linecap="round"/>
     <path d="M32 33v-6q0-4 4-4h1" fill="none" stroke="#C8202F" stroke-width="5" stroke-linecap="round"/>
     <path d="M30 61C18 53 11 45 12 36c1-8 12-12 18-3 6-9 17-5 18 3 1 9-6 17-18 25Z" fill="url(#og-red)" stroke="#6E0C15" stroke-width="1.2" stroke-linejoin="round"/>${shine(19,37,2.6,5,30)}`,
-  // Cute cartoon brain: puffy cloud with wrinkly squiggles
-  blue:()=>`<g transform="translate(0 4)"><path d="M17 50a6 6 0 0 1-2-10 7 7 0 0 1 8-11 7 7 0 0 1 11-3 7 7 0 0 1 11 4 6 6 0 0 1 3 10 6 6 0 0 1-6 10Q30 53 17 50Z" fill="url(#og-blue)" stroke="#13357E" stroke-width="1.2" stroke-linejoin="round"/>
+  // Cute cartoon brain: puffy cloud with wrinkly squiggles (shifted to sit centered in the plate)
+  blue:()=>`<g transform="translate(-1.4 5)"><path d="M17 50a6 6 0 0 1-2-10 7 7 0 0 1 8-11 7 7 0 0 1 11-3 7 7 0 0 1 11 4 6 6 0 0 1 3 10 6 6 0 0 1-6 10Q30 53 17 50Z" fill="url(#og-blue)" stroke="#13357E" stroke-width="1.2" stroke-linejoin="round"/>
     <g fill="none" stroke="#13357E" stroke-width="1.1" opacity=".5" stroke-linecap="round"><path d="M30 29q-3 4 0 8t0 8-1 5"/><path d="M18 38q2-3 5-1t4 3"/><path d="M17 45q3-3 6 0t5-1"/><path d="M24 31q3-1 4 2"/><path d="M22 49q2-3 5-2"/><path d="M34 32q3-3 6 0t4 2"/><path d="M34 40q3-3 6 0t6 0"/><path d="M35 47q3-3 6 0t4-1"/></g>${shine(20,34,2.2,4,-35)}</g>`,
   // Cute cartoon stomach: round bean with short chubby tubes
   green:()=>`<path d="M34 23v8" stroke="#23934F" stroke-width="6" stroke-linecap="round"/>
@@ -189,16 +242,20 @@ const ORGAN_ART={
   yellow:()=>`<g transform="rotate(-40 30 44)"><path d="M12 38a5.5 5.5 0 0 1 9.5-2q1.5 2 3.5 3h10q2-1 3.5-3a5.5 5.5 0 0 1 9.5 2 5 5 0 0 1-2 6 5 5 0 0 1 2 6 5.5 5.5 0 0 1-9.5 2q-1.5-2-3.5-3H25q-2 1-3.5 3a5.5 5.5 0 0 1-9.5-2 5 5 0 0 1 2-6 5 5 0 0 1-2-6Z" fill="url(#og-yellow)" stroke="#8A5D00" stroke-width="1.2"/>
     <path d="M24 42h12" stroke="#fff" stroke-width="1.6" opacity=".7" stroke-linecap="round"/><path d="M15 37.5a2 2 0 0 1 3-1M42 37.5a2 2 0 0 1 3 1" stroke="#fff" stroke-width="1.3" fill="none" opacity=".7"/></g>`,
   // Universal organ: a whole body holding all four organs
-  wild:()=>`<g transform="translate(30 44) scale(1.12) translate(-30 -44)"><circle cx="30" cy="25.2" r="5.3" fill="#fff" stroke="#3D4A5C" stroke-width="1.1"/>
+  wild:()=>`<g transform="translate(30 43) scale(.96) translate(-30 -42.2)"><circle cx="30" cy="25.2" r="5.3" fill="#fff" stroke="#3D4A5C" stroke-width="1.1"/>
     <path d="M28.5 30v2.2C24 32.5 21 33 20 35.5L18.2 49.5Q18.3 51.8 20.2 51.6Q21.6 51.4 21.8 49.6L23 38.5L23.6 47L24 63Q24.1 64.5 25.6 64.5H27.8Q29.2 64.5 29.2 63L29.6 51Q30 50 30.4 51L30.8 63Q30.8 64.5 32.2 64.5H34.4Q35.9 64.5 36 63L36.4 47L37 38.5L38.2 49.6Q38.4 51.4 39.8 51.6Q41.7 51.8 41.8 49.5L40 35.5C39 33 36 32.5 31.5 32.2V30Z" fill="#fff" stroke="#3D4A5C" stroke-width="1.1" stroke-linejoin="round"/>
     <path d="M27.2 27c-1.3-.3-1.7-2.3-.5-3 .1-1.6 2-2.3 3.2-1.4 1.1-1 3.1-.4 3.2 1.2 1.2.6 1 2.6-.3 3.2Z" fill="#2F63D6"/><path d="M30 22.8v4M28 25q1-.6 1.8 0M30.8 24.4q1-.6 1.8 0" stroke="#fff" stroke-width=".5" fill="none"/>
     <path d="M32 40.4c-1.5-1.1-3-2.5-3-3.9a1.5 1.5 0 0 1 3-.6 1.5 1.5 0 0 1 3 .6c0 1.4-1.5 2.8-3 3.9Z" fill="#E03A3E"/>
     <path d="M31.6 41.6c-1.8 0-2.9 1.4-2.7 3 .2 1.5 1.6 2.4 3.2 2.2 1.3-.2 2.2-.9 2.7-1.9l-1.3-.6c-.6.6-1.5.9-2.1.4-.6-.5 0-1.4.2-2.1.1-.5 0-.9 0-1Z" fill="#2E9E5B"/>
     <g fill="#E5A100"><path d="M26.6 53.5v8M33.4 53.5v8" stroke="#E5A100" stroke-width="1.4" stroke-linecap="round"/><circle cx="26" cy="53.2" r=".9"/><circle cx="27.2" cy="53.2" r=".9"/><circle cx="26" cy="61.8" r=".9"/><circle cx="27.2" cy="61.8" r=".9"/><circle cx="32.8" cy="53.2" r=".9"/><circle cx="34" cy="53.2" r=".9"/><circle cx="32.8" cy="61.8" r=".9"/><circle cx="34" cy="61.8" r=".9"/></g></g>`
 };
-const PLATE=(ring='#fff')=>`<circle cx="30" cy="43" r="24" fill="url(#plate)" stroke="${ring}" stroke-width="2"/>`;
+// Round plate behind each organ. The organ is clipped to the inside of the plate and the ring is
+// drawn last, so anything reaching the edge (like the stomach's tubes) tucks under the ring.
+const plated=art=>`<circle cx="30" cy="43" r="24" fill="url(#plate)"/><g clip-path="url(#plate-in)">${art}</g><circle cx="30" cy="43" r="24" fill="none" stroke="#fff" stroke-width="2"/>`;
+// Ring of the corner badge, frame line and "+" on virus/medicine cards: dark shade on light cards, light shade on dark
+const tint=col=>PAL[col][isDark()?0:1];
 // Corner badge on viruses and medicine: which organ it fits
-const badge=c=>`<circle cx="12" cy="13" r="9.5" fill="url(#plate)" stroke="${c==='wild'?'url(#rb)':PAL[c][1]}" stroke-width="1.5"/><g transform="translate(3 -0.2) scale(.3)">${ORGAN_ART[c]()}</g>`;
+const badge=c=>`<circle cx="12" cy="13" r="9.5" fill="url(#plate)" stroke="${c==='wild'?'url(#rb)':tint(c)}" stroke-width="1.5"/><g transform="translate(3 -0.2) scale(.3)">${ORGAN_ART[c]()}</g>`;
 const n1=x=>x.toFixed(1);
 // ---- Virus characters: big sparkly eyes, rosy cheeks, small smiles ----
 // Eye: big pupil with two sparkles
@@ -341,17 +398,21 @@ const TREAT_ART={
     <g fill="none" stroke="#B8F15A" stroke-width="2" stroke-linecap="round" opacity=".75"><path d="M35 39q3 4 0 8"/><path d="M39 35q5 8 0 16"/></g>
     ${speck(47,35,2.8)}${speck(50,47,3.2)}${speck(44,56,2.3)}<g fill="#B8F15A"><circle cx="43" cy="43" r="1.2"/><circle cx="52" cy="40" r="1"/><circle cx="50" cy="56" r="1.1"/><circle cx="41" cy="29" r="1"/></g>`,
   glove:`<g fill="#CFEAFF" stroke="#8FB9D9" stroke-width="1"><rect x="11" y="41" width="6" height="15" rx="3" transform="rotate(-40 14 48)"/><rect x="19" y="24" width="5.5" height="22" rx="2.75"/><rect x="25.5" y="19" width="5.5" height="26" rx="2.75"/><rect x="32" y="21" width="5.5" height="24" rx="2.75"/><rect x="38" y="27" width="5" height="18" rx="2.5"/><rect x="19" y="40" width="24" height="20" rx="6"/></g><rect x="20" y="58" width="22" height="9" rx="2" fill="#fff"/><path d="M23 30v6M29 26v8" stroke="#fff" stroke-width="1.3" opacity=".7" stroke-linecap="round"/>`,
-  error:`<g fill="#fff"><circle cx="17" cy="38" r="5"/><rect x="10" y="45" width="14" height="17" rx="7"/><circle cx="43" cy="38" r="5"/><rect x="36" y="45" width="14" height="17" rx="7"/></g><g fill="none" stroke="#FFD166" stroke-width="3" stroke-linecap="round"><path d="M16 27q14-12 28 0"/><path d="M44 70q-14 10-28 0"/></g><path d="M48 31l-2-9-6 5Z" fill="#FFD166"/><path d="M12 66l2 9 6-5Z" fill="#FFD166"/>`
+  error:`<g transform="translate(0 -4)"><g fill="#fff"><circle cx="17" cy="38" r="5"/><rect x="10" y="45" width="14" height="17" rx="7"/><circle cx="43" cy="38" r="5"/><rect x="36" y="45" width="14" height="17" rx="7"/></g><g fill="none" stroke="#FFD166" stroke-width="3" stroke-linecap="round"><path d="M16 27q14-12 28 0"/><path d="M44 70q-14 10-28 0"/></g><path d="M48 31l-2-9-6 5Z" fill="#FFD166"/><path d="M12 66l2 9 6-5Z" fill="#FFD166"/></g>`, // shifted up to center on the glow (y=44)
 };
-// Card frame: gradient face, dot texture, inner rule, top gloss
-const frame=(bg,rule,dots=true)=>`<rect x="1" y="1" width="58" height="82" rx="7" fill="${bg}"/>${dots?'<rect x="1" y="1" width="58" height="82" rx="7" fill="url(#dots)"/>':''}<rect x="4" y="4" width="52" height="76" rx="5" fill="none" stroke="${rule}" stroke-opacity=".6"/><path d="M8 1h44a7 7 0 0 1 7 7v14Q30 30 1 22V8a7 7 0 0 1 7-7Z" fill="#fff" opacity=".08"/>`;
+// Card frame: gradient face, dot texture, inner rule, top gloss.
+// rule goes in a style attribute so it can be a CSS var() (theme-aware tint).
+const frame=(bg,rule,dots=true)=>`<rect x="1" y="1" width="58" height="82" rx="7" fill="${bg}"/>${dots?'<rect x="1" y="1" width="58" height="82" rx="7" fill="url(#dots)"/>':''}<rect x="4" y="4" width="52" height="76" rx="5" fill="none" style="stroke:${rule}" stroke-opacity=".6"/><path d="M8 1h44a7 7 0 0 1 7 7v14Q30 30 1 22V8a7 7 0 0 1 7-7Z" fill="#fff" opacity=".08"/>`;
+// Dark mode: the four colored viruses, the bone medicine and the bone organ still read too bright
+// after toning, so their art (and glow) gets the extra #soft dimming filter
+const soft=(c,svg)=>isDark()&&c.color!=='wild'&&(c.type==='virus'||c.color==='yellow')?`<g filter="url(#soft)">${svg}</g>`:svg;
 function cardSVG(c){
   const col=c.color;let body;
-  if(c.type==='organ')body=frame(`url(#bg-${col})`,'#fff')+PLATE('#fff')+ORGAN_ART[col]();
-  else if(c.type==='virus')body=frame('url(#vbg)',col==='wild'?'#8B63EA':PAL[col][1],false)+`<rect x="1" y="1" width="58" height="82" rx="7" fill="url(#vdots)"/><circle cx="30" cy="46" r="26" fill="url(#glow-${col})"/>`+VIRUS_ART[col]()+badge(col);
-  else if(c.type==='med')body=frame('url(#mbg)',col==='wild'?'#8B63EA':PAL[col][1],false)+`<circle cx="30" cy="46" r="24" fill="url(#glow-${col})" opacity=".6"/>`+MED_ART[col]()+`<path d="M44 68h8M48 64v8" stroke="${col==='wild'?'url(#rb)':PAL[col][1]}" stroke-width="3" stroke-linecap="round"/>`+badge(col);
+  if(c.type==='organ')body=frame(`url(#bg-${col})`,'#fff')+plated(soft(c,ORGAN_ART[col]()));
+  else if(c.type==='virus')body=frame('url(#vbg)',col==='wild'?'#8B63EA':tint(col),false)+`<rect x="1" y="1" width="58" height="82" rx="7" fill="url(#vdots)"/>`+soft(c,`<circle cx="30" cy="46" r="26" fill="url(#glow-${col})"/>`+VIRUS_ART[col]())+badge(col);
+  else if(c.type==='med')body=frame('url(#mbg)',col==='wild'?'#8B63EA':tint(col),false)+soft(c,`<circle cx="30" cy="46" r="24" fill="url(#glow-${col})" opacity=".6"/>`+MED_ART[col]())+`<path d="M44 68h8M48 64v8" style="stroke:${col==='wild'?'url(#rb)':tint(col)}" stroke-width="3" stroke-linecap="round"/>`+badge(col);
   else body=frame('url(#tbg)','#fff')+`<circle cx="30" cy="44" r="24" fill="#fff" opacity=".08"/>`+TREAT_ART[c.kind];
-  return `<svg class="art" viewBox="0 0 60 84" role="img" aria-label="${cardName(c)}">${body}</svg>`;
+  return `<svg class="art" viewBox="0 0 60 84" role="img" aria-label="${cardName(c)}">${tone(body)}</svg>`;
 }
 // Tiny silhouettes of each organ's virus (wild uses the default spiky germ)
 const MINI_VIRUS={
@@ -377,7 +438,8 @@ const MINI_MED={
   wild:f=>`<path d="M7.5 6V4.5q0-2 2-2h1q2 0 2 2V6" fill="none" stroke="#2E1F70" stroke-width="1.8"/><path d="M3.5 7.5q0-1.5 1.5-1.5h10q1.5 0 1.5 1.5l1 9q0 1.5-1.5 1.5h-11Q2.5 18 2.5 16.5Z" fill="${f}"/><path d="M9 8.5h2v2.5h2.5v2H11v2.5H9V13H6.5v-2H9Z" fill="#fff"/>`
 };
 // Small chips stacked on organs in a body
-function mini(c){
+const mini=c=>tone(miniArt(c));
+function miniArt(c){
   const f=HEX[c.color];
   if(c.type==='virus'&&c.color in MINI_VIRUS)return `<svg viewBox="0 0 20 20">${MINI_VIRUS[c.color](f)}</svg>`;
   if(c.type==='virus'){let s='';for(let k=0;k<6;k++){const a=k*Math.PI/3,x=n1(10+7.5*Math.cos(a)),y=n1(10+7.5*Math.sin(a));s+=`<line x1="10" y1="10" x2="${x}" y2="${y}" stroke="${f}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="1.8" fill="${f}"/>`}return `<svg viewBox="0 0 20 20">${s}<circle cx="10" cy="10" r="5" fill="${f}"/></svg>`}
@@ -626,14 +688,18 @@ const cardBox=(r,w)=>({left:r.left+r.width/2-w/2,top:r.top+r.height/2-w*.7,width
 const sq=(r,s)=>({left:r.left+r.width/2-s/2,top:r.top+r.height/2-s/2,width:s,height:s});
 const $=q=>document.querySelector(q);
 function srcRect(k){const b=document.querySelectorAll('.backs i'),el=b[k]||b[b.length-1];return el?rect(el):cardBox({left:innerWidth/2,top:0,width:0,height:0},40)}
-// Move a copy of some art from one box to another, then fade it out
+// Move a copy of some art from one box to another, then fade it out.
+// The element is laid out at the LARGER box and only ever scaled down:
+// browsers draw it once at layout size, so scaling up from a tiny box looks blurry.
 function fly(html,from,to,{dur=650,cls='',hold=0,keep=false}={}){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)dur=1;
   const el=document.createElement('div');el.className='fly '+cls;el.innerHTML=html;
-  Object.assign(el.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
+  const B=to.width>from.width?to:from;
+  Object.assign(el.style,{left:B.left+'px',top:B.top+'px',width:B.width+'px',height:B.height+'px'});
   document.body.appendChild(el);
-  const dx=to.left+to.width/2-from.left-from.width/2,dy=to.top+to.height/2-from.top-from.height/2,s=to.width/from.width;
-  return el.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:dur,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}).finished
+  // Transform that puts the element (sitting on B) over box r
+  const at=r=>`translate(${r.left+r.width/2-B.left-B.width/2}px,${r.top+r.height/2-B.top-B.height/2}px) scale(${r.width/B.width})`;
+  return el.animate([{transform:at(from)},{transform:at(to)}],{duration:dur,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}).finished
     .then(()=>wait(hold)).then(()=>keep?el:fadeOut(el));
 }
 const fadeOut=el=>el.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).finished.then(()=>el.remove());
@@ -850,9 +916,12 @@ function setTheme(dark){
   const root=document.documentElement;
   if(dark===sysDark.matches)delete root.dataset.theme;else root.dataset.theme=dark?'dark':'light';
   try{root.dataset.theme?localStorage.setItem(THEME_KEY,root.dataset.theme):localStorage.removeItem(THEME_KEY)}catch(e){}
+  drawDefs();
 }
 const themeSwitch=()=>`<button class="theme" data-a="theme" role="switch" aria-checked="${isDark()}" aria-label="Dark mode">${ICON.sun}<span class="track"></span>${ICON.moon}</button>`;
-sysDark.addEventListener('change',()=>{if(S.screen==='start')render()}); // keep the switch in step when the device flips
+drawDefs();
+// Device flipped light/dark: redraw so the switch and the card colors follow (unless a saved choice overrides it)
+sysDark.addEventListener('change',()=>{if(!document.documentElement.dataset.theme){drawDefs();if(S.screen!=='online')render()}}); // online: would wipe a half-typed room name
 function slotHTML(s,owner,i,T){
   const st=s.v.length?'infected':immune(s)?'immune':s.m.length?'vaccinated':'healthy';
   const tgt=(owner===0?T.mine:T.opp).includes(i),picked=owner===0&&S.tp===i;
@@ -880,7 +949,7 @@ const DECK_SIZE=LEGEND.reduce((s,g)=>s+g.cards.reduce((t,x)=>t+x.n,0),0);
 function render(){
   saveGame(); // every state change redraws, so this keeps the save current
   const app=document.getElementById('app');
-  if(S.screen==='start'){app.innerHTML=`<div class="overlay"><div class="germs">${[{type:'organ',color:'red'},{type:'virus',color:'blue'},{type:'med',color:'green'},{type:'treat',color:'treat',kind:'glove'}].map(c=>cardSVG(c)).join('')}</div><h1>Viral Duel</h1><p>Build four healthy organs before your rival does. Play the computer, pass the phone to a friend, or play a friend online.</p><button class="mode" data-a="start1">${ICON.robot}1 player vs computer</button><button class="mode" data-a="start2">${ICON.phone}2 players, one phone</button><button class="mode online" data-a="online">${ICON.globe}2 players, online</button><button class="ghost" data-a="rules">How to play</button><button class="ghost" data-a="stats">Win stats</button>${themeSwitch()}</div>`;return}
+  if(S.screen==='start'){app.innerHTML=`<div class="overlay"><div class="germs menu">${COLORS.map(c=>cardSVG({type:'organ',color:c})).join('')}</div><h1>Viral Duel</h1><p>Build four healthy organs before your rival does. Play the computer, pass the phone to a friend, or play a friend online.</p><button class="mode" data-a="start1">${ICON.robot}1 player vs computer</button><button class="mode" data-a="start2">${ICON.phone}2 players, one phone</button><button class="mode online" data-a="online">${ICON.globe}2 players, online</button><div class="pair"><button class="ghost" data-a="stats">Stats</button><button class="ghost" data-a="rules">Help</button></div>${themeSwitch()}</div>`;return}
   if(S.screen==='rules'){app.innerHTML=`<div class="overlay top howto"><h1>How to play</h1><p class="deck-size">The deck: ${DECK_SIZE} cards</p><div class="legend">${LEGEND.map(g=>`<h2>${g.t}</h2>`+g.cards.map(({c,n})=>`<figure>${cardSVG(c)}<figcaption>${legendName(c)}<b>×${n}</b></figcaption></figure>`).join('')).join('')}</div><ol class="rules">
     <li>The badge in a virus or medicine corner shows which organ it fits.</li>
     <li>Win by having 4 healthy organs at the end of your turn.</li>
@@ -918,10 +987,10 @@ function render(){
   else if(S.mode==='discard')acts=`<button class="ghost" data-a="cancel">Cancel</button><button data-a="discardGo" ${S.dsel.size?'':'disabled'}>Discard ${S.dsel.size||''}</button>`;
   else acts=`<button class="ghost" data-a="discardMode">Discard several cards</button>`;
   const html=`
-  <section class="zone ${dzOpp?'dropzone':''}" ${dzOpp?'data-drop="use"':''}><h2>${P(1-vi)} <span>${healthy(o)}/4 healthy<span class="backs" aria-label="${o.hand.length} cards in hand">${'<i></i>'.repeat(o.hand.length)}</span></span></h2>
+  <section class="zone ${dzOpp?'dropzone':''}" ${dzOpp?'data-drop="use"':''}><h2><span>${P(1-vi)}</span><span class="backs" aria-label="${o.hand.length} cards in hand">${'<i></i>'.repeat(o.hand.length)}</span></h2>
     <div class="body ${o.body.length>4?'five':''}">${o.body.length?o.body.map((s,i)=>slotHTML(s,1,i,T)).join(''):'<span class="empty">No organs yet</span>'}</div></section>
   <div class="mid"><div class="pile"><b>${S.deck.length}</b>deck</div><div class="hint" aria-live="polite">${hint}</div><div class="pile bin ${S.dragging?'dropzone':''}" data-drop="bin"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>discard</div><button class="ghost qbtn" data-a="quit" aria-label="Exit game"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <section class="zone mine ${dz?'dropzone':''}" ${dz?'data-drop="use"':''}><h2>${S.ai||S.online?'You':'You, '+P(vi)} <span>${healthy(m)}/4 healthy</span></h2>
+  <section class="zone mine ${dz?'dropzone':''}" ${dz?'data-drop="use"':''}><h2><span>${S.ai||S.online?'You':'You, '+P(vi)}</span></h2>
     <div class="body ${m.body.length>4?'five':''}">${m.body.length?m.body.map((s,i)=>slotHTML(s,0,i,T)).join(''):'<span class="empty">Play organs here</span>'}</div></section>
   <div class="hand">${m.hand.map(handHTML).join('')}</div>
   <div class="actions">${acts}</div>`;
@@ -949,7 +1018,7 @@ function onAct(t){
   }
   if(a==='menu'){netLeave();clearGame();S={screen:'start'};document.querySelectorAll('.fly').forEach(e=>e.remove());return render()} // also clear any computer-move animation
   if(a==='online'){S={screen:'online'};return render()}
-  if(a==='theme'){setTheme(!isDark());return t.setAttribute('aria-checked',isDark())} // no re-render, so keyboard focus stays put
+  if(a==='theme'){setTheme(!isDark());render();return document.querySelector('[data-a="theme"]').focus()} // redraw for the card colors, then keep keyboard focus on the switch
   if(a==='host'||a==='join'){S={screen:'online',form:a};render();return document.getElementById('code').focus()}
   if(a==='go'){
     const host=S.form==='host',code=cleanRoom(document.getElementById('code').value);
@@ -1031,7 +1100,8 @@ document.addEventListener('pointerdown',e=>{
   if(D||S.dragging)clearDrag(); // a fresh first touch means any old drag is stale, so drop it
   if(!t||S.screen!=='play'||S.skipping||S.anim||S.mode==='discard')return;
   try{t.setPointerCapture(e.pointerId)}catch(_){}
-  D={id:e.pointerId,i:+t.dataset.i,x:e.clientX,y:e.clientY,active:false,w:t.offsetWidth};
+  const r=t.getBoundingClientRect(); // where on the card the finger landed, so the card stays held there
+  D={id:e.pointerId,i:+t.dataset.i,x:e.clientX,y:e.clientY,active:false,w:t.offsetWidth,ox:e.clientX-r.left,oy:e.clientY-r.top};
 });
 document.addEventListener('pointermove',e=>{
   if(!D||e.pointerId!==D.id)return;
@@ -1043,6 +1113,8 @@ document.addEventListener('pointermove',e=>{
     D.active=true;hideTip();
     // Ghost first, so a failed redraw can't leave a drag with no ghost
     D.g=document.createElement('div');D.g.className='drag-ghost';D.g.style.width=D.w+'px';
+    // Hold the card at the touched spot (and tilt it around that spot)
+    D.g.style.transformOrigin=`${D.ox}px ${D.oy}px`;D.g.style.transform=`translate(${-D.ox}px,${-D.oy}px) rotate(-5deg)`;
     D.g.innerHTML=cardSVG(c);document.body.appendChild(D.g);
     if(S.sel!==D.i)S.tp=null;
     S.sel=D.i;S.dragging=true;render();
